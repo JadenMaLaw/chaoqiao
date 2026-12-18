@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, noarchive"><link rel="icon" href="data:,"><title>潮桥 · 临江试场</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;color:#fff0cb;background:#062132;font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+main{width:100%;height:100%;display:flex;align-items:center;background:linear-gradient(90deg,#031421df 1%,#06273769 44%,#06233100 88%),var(--river,linear-gradient(125deg,#0a4355,#0c2636)) center center / cover}
+section{margin:0 8vw;width:clamp(242px,30vw,550px)}
+h1{font:bold clamp(72px,11vw,180px)/1.18 "Songti SC",serif;margin:0 0 .1em;letter-spacing:.08em}
+p{margin:.5em 0;font:500 clamp(15px,1.3vw,25px) "Songti SC",serif;letter-spacing:.11em}b{font-size:12px;letter-spacing:.25em;color:#eec47f}
+div{height:3px;background:#8babb644;margin:clamp(28px,7vh,76px) 0 12px}i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c28038,#ffe8aa);box-shadow:0 0 12px #ffa81880;transition:width .17s}
+small{color:#ecd9b1;letter-spacing:.045em}button{margin-top:15px;cursor:pointer;padding:9px 22px;background:#f6d9a1;color:#26303c;border:0;border-radius:2px}
+button:focus-visible{outline:2px solid white;outline-offset:4px}small{font-size:14px}section{width:min(84vw,520px)}@media(max-width:680px){section{max-width:65vw}small{font-size:13px}}</style></head><body><main><section><b>临江试场　 /　 五对五</b><h1>潮桥</h1><p>你踏水成桥，追兵也能过河。</p><div role="progressbar" aria-label="载入试场" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><small role="status">正在准备试场</small><br><button hidden id="againLoad">重新载入</button><noscript>请允许此页面运行 JavaScript 后刷新。</noscript></section></main>
+<script>
+(async()=>{
+ const list=[{"key":"splash.png","path":"assets/splash-f54812d6a86fa7.png","bytes":2885497,"raw":2885497,"gzip":false,"sha":"f54812d6a86fa73bcaa3dad6fbc5c2bf772073b58e32cacb5e268f398feba591"},{"key":"insignia.png","path":"assets/insignia-0a723b9041df76.png","bytes":2739171,"raw":2739171,"gzip":false,"sha":"0a723b9041df7604e419d745d1bee99f653abae183b41eaad39e9f639c46e7c6"},{"key":"garden.png","path":"assets/garden-fdae4949681334.png","bytes":3117682,"raw":3117682,"gzip":false,"sha":"fdae4949681334144a30a984a6b8d8e2fbf23662eee3fd318c43cb1c01b597b3"},{"key":"regalia.png","path":"assets/regalia-5a3a2027ea1cb7.png","bytes":3474862,"raw":3474862,"gzip":false,"sha":"5a3a2027ea1cb71f1c18cdfc1964269ff3938fd01b243adb34d7e2f6a0630aee"},{"key":"border.png","path":"assets/border-ba9f249801c391.png","bytes":3434544,"raw":3434544,"gzip":false,"sha":"ba9f249801c3914c8e7c191e98bae0231500c626bd20abaa6c8af70e3c1de4ce"},{"key":"summit.png","path":"assets/summit-8764030e32e120.png","bytes":2991526,"raw":2991526,"gzip":false,"sha":"8764030e32e120398c1dde7a4498101df34c5202b119a98f46b2417e3f0f0f96"},{"key":"sanctum.png","path":"assets/sanctum-3fba4dd1b32105.png","bytes":2851885,"raw":2851885,"gzip":false,"sha":"3fba4dd1b32105ed4d65da0659d5400901a766404be6797315222920ba5c6064"},{"key":"silk.png","path":"assets/silk-b252d17e5563df.png","bytes":4096873,"raw":4096873,"gzip":false,"sha":"b252d17e5563df4a609c5e4b1bdcd3add609ad16c62029e9749cb606edc49d32"},{"key":"faces.png","path":"assets/faces-dc4849f724a97b.png","bytes":2121187,"raw":2121187,"gzip":false,"sha":"dc4849f724a97b85c250c8aa90618122a1e49f3cfcacb4a08f9c82718ea24649"},{"key":"runner.glb","path":"assets/runner-8f767b989d09d1.bin","bytes":1705421,"raw":5765692,"gzip":true,"sha":"8f767b989d09d1cc135dc0076e83f99db42a7fce1d9e7ba728e1966e27ce3678"},{"key":"dancer.glb","path":"assets/dancer-a408578925091f.bin","bytes":1705154,"raw":5951408,"gzip":true,"sha":"a408578925091f7cd50bca2188dc40799f4992d3299a6757ae255c7066f33532"},{"key":"quay.mesh","path":"assets/quay-9f6159f1c0c050.bin","bytes":3911907,"raw":11259580,"gzip":true,"sha":"9f6159f1c0c050239701ca99fbc5ed38ca594d2c7cfd7ff81e2835d384c57f09"},{"key":"game.txt","path":"assets/game-99d215a902cb97.bin","bytes":246514,"raw":873672,"gzip":true,"sha":"99d215a902cb975cb0ce2072b612b8eed815044ea04c95f8bd36821290f00ab0"}], game='7b65f9e69de038287190a52ee239750c745d7dc8690b7b5c3857cc564b106f9f', parts=Object.create(null);
+ const sum=list.reduce((n,a)=>n+a.bytes,0),q=s=>document.querySelector(s);
+ const info=q('small'),retry=q('#againLoad'),bar=q('i'),screen=q('main');
+ let failed=false,last=-1,pointer=0,poster=null;
+ const progress=new Map(),data64=b=>new Promise((ok,bad)=>{
+   const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=bad;r.readAsDataURL(new Blob([b]));
+ });
+ const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ retry.onclick=()=>location.reload();
+ function paint(k,n){
+   progress.set(k,n);
+   const pc=Math.min(97,Math.floor(97*[...progress.values()].reduce((a,b)=>a+b,0)/sum));
+   if(failed||pc<=last)return;
+   last=pc;bar.style.width=pc+'%';bar.parentElement.setAttribute('aria-valuenow',pc);
+   info.textContent='载入试场　'+pc+'%';
+ }
+ async function grab(asset,attempt){
+   const ctl=new AbortController();
+   let tm;
+   function reset(){clearTimeout(tm);tm=setTimeout(()=>ctl.abort(),30000)}
+   reset();
+   try{
+     const req=await fetch(asset.path,{credentials:'omit',cache:attempt?'reload':'default',referrerPolicy:'no-referrer',signal:ctl.signal});
+     if(!req.ok||!req.body)throw Error('fetch');
+     const reader=req.body.getReader(),value=new Uint8Array(asset.bytes);
+     let off=0;
+     for(;;){
+       const chunk=await reader.read();if(chunk.done)break;
+       reset();
+       if(off+chunk.value.byteLength>asset.bytes){ctl.abort();throw Error('invalid')}
+       value.set(chunk.value,off);off+=chunk.value.byteLength;paint(asset.key,off);
+     }
+     if(off!==asset.bytes||await hash(value)!==asset.sha)throw Error('integrity');
+     return value;
+   }finally{clearTimeout(tm)}
+ }
+ async function next(){
+   while(!failed&&pointer<list.length){
+     const item=list[pointer++];let bytes;
+     try{bytes=await grab(item,0)}
+     catch(e){
+       if(failed)return;
+       await new Promise(resolve=>setTimeout(resolve,400));
+       bytes=await grab(item,1)
+     }
+     if(failed)return;
+     let b=bytes;
+     if(item.gzip)b=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+     if(b.byteLength!==item.raw)throw Error('length');
+     parts[item.key]=item.key==='game.txt'?new TextDecoder().decode(b):await data64(b);
+     if(item.key==='splash.png'){
+       poster=URL.createObjectURL(new Blob([b],{type:'image/png'}));
+       screen.style.setProperty('--river','url("'+poster+'")');
+     }
+   }
+ }
+ try{
+   if(!window.isSecureContext||!window.crypto?.subtle)throw Error('secure');
+   if(!window.DecompressionStream)throw Error('browser');
+   await Promise.all([next(),next(),next(),next()]);
+   info.textContent='校验场景和英雄模型';
+   const source=parts['game.txt'].replace(/@@CQ:([a-z0-9.]+)@@/g,(_,name)=>parts[name]);
+   if(await hash(new TextEncoder().encode(source))!==game)throw Error('hash');
+   bar.style.width='100%';bar.parentElement.setAttribute('aria-valuenow','100');info.textContent='正在进入试场';
+   await new Promise(requestAnimationFrame);
+   if(poster)URL.revokeObjectURL(poster);
+   document.open();document.write(source);document.close();
+ }catch(e){
+   failed=true;
+   info.textContent=e.message==='secure'?'请用 HTTPS 试玩地址打开。':e.message==='browser'?'请使用新版 Chrome 或 Edge 打开。':'载入未完成，请检查网络后重试。';
+   retry.hidden=false;
+ }
+})();
+
+</script></body></html>
